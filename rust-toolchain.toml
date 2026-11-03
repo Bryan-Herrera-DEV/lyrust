@@ -1,0 +1,6 @@
+# Pinned toolchain. Update through a reviewed pull request (Renovate proposes bumps).
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["rustfmt", "clippy", "llvm-tools-preview"]
+targets = ["wasm32-unknown-unknown"]
