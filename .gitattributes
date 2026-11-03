@@ -1,0 +1,13 @@
+# Normalize line endings; the repository is developed on Windows, macOS and Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.wasm binary
+*.woff2 binary
+
+# Generated lockfiles: reduce diff noise, never hand-edit.
+Cargo.lock linguist-generated=true -diff
+pnpm-lock.yaml linguist-generated=true -diff
+flake.lock linguist-generated=true -diff

@@ -1,0 +1,45 @@
+# Rust
+/target/
+**/*.rs.bk
+*.profraw
+*.profdata
+lcov.info
+
+# Fuzzing (Phase 1)
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+
+# JavaScript
+node_modules/
+.pnpm-store/
+dist/
+.output/
+.wxt/
+coverage/
+*.tsbuildinfo
+
+# WASM build output
+pkg/
+
+# Nix / direnv
+result
+result-*
+.direnv/
+
+# Local environment and secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local agent settings
+.claude/settings.local.json
