@@ -1,0 +1,19 @@
+# pnpm 11 reads project settings from this file (not from .npmrc).
+# Workspace globs are declared ahead of the first package (Phase 2).
+packages:
+  - apps/*
+  - packages/*
+
+# --- Supply-chain policy (docs/security/supply-chain.md) ---
+# Only install versions published at least 7 days ago (minutes).
+minimumReleaseAge: 10080
+# Fail when a package's publishing trust level drops (e.g. loses provenance).
+trustPolicy: no-downgrade
+# Transitive dependencies may not come from git or tarball URLs.
+blockExoticSubdeps: true
+# Dependency build scripts must be reviewed and listed under `allowBuilds`.
+strictDepBuilds: true
+# Refuse packages that declare an incompatible Node.js version.
+engineStrict: true
+# Record exact versions; ranges are resolved by Renovate, not by installs.
+savePrefix: ""
