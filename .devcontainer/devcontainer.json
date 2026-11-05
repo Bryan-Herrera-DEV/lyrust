@@ -1,0 +1,25 @@
+// Lyrust development container. See docs/engineering/development.md.
+{
+  "name": "Lyrust",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "CARGO_TERM_COLOR": "always"
+  },
+  // Installs the pinned toolchain, `just` (bootstrap needs it), then every
+  // other pinned tool and JS dependency, and finally reports the environment.
+  // renovate: datasource=crate depName=just
+  "postCreateCommand": "rustup toolchain install && cargo install --locked just@1.59.0 && just bootstrap && just doctor",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        "nefrob.vscode-just-syntax",
+        "editorconfig.editorconfig"
+      ]
+    }
+  }
+}
