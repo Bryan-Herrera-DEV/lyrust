@@ -1,0 +1,143 @@
+# Lyrust task runner — the canonical entry point for developers, agents and CI.
+# Run `just` to list recipes. Recipes exist only for capabilities that exist;
+# upcoming recipes (dev, dev-chrome, dev-firefox, dev-playground, test-wasm)
+# are tracked in docs/roadmap/backlog.md.
+
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
+
+export RUSTDOCFLAGS := "-D warnings"
+
+# ---------------------------------------------------------------------------
+# Pinned developer tools (crates.io). This is the single source of truth:
+# `just bootstrap` installs them, `just doctor` checks them, and CI installs
+# them from `just --evaluate tools`. Renovate updates the versions.
+# ---------------------------------------------------------------------------
+
+# renovate: datasource=crate depName=just
+just_pin := "just@1.59.0"
+
+# renovate: datasource=crate depName=cargo-nextest
+nextest_pin := "cargo-nextest@0.9.152"
+
+# renovate: datasource=crate depName=cargo-llvm-cov
+llvm_cov_pin := "cargo-llvm-cov@0.9.2"
+
+# renovate: datasource=crate depName=cargo-deny
+deny_pin := "cargo-deny@0.22.1"
+
+# renovate: datasource=crate depName=cargo-audit
+audit_pin := "cargo-audit@0.23.0"
+
+# renovate: datasource=crate depName=zizmor
+zizmor_pin := "zizmor@1.33.1"
+
+cargo_tools := nextest_pin + " " + llvm_cov_pin + " " + deny_pin + " " + audit_pin + " " + zizmor_pin
+tools := just_pin + " " + cargo_tools
+
+# Comma-separated form consumed by taiki-e/install-action in CI.
+ci_tools := replace(cargo_tools, " ", ",")
+
+# Crates that must compile for the browser (wasm32-unknown-unknown).
+wasm_crates := "--package lyrust-domain"
+
+# Minimum line coverage for critical crates (docs/engineering/quality-gates.md).
+coverage_min := "90"
+
+# List available recipes.
+default:
+    @just --list --unsorted
+
+# ---------------------------------------------------------------------------
+# Setup
+# ---------------------------------------------------------------------------
+
+# Install the pinned Rust toolchain, developer tools and JS dependencies.
+[group('setup')]
+bootstrap:
+    rustup toolchain install
+    cargo install --locked {{ tools }}
+    pnpm install --frozen-lockfile
+
+# Check that local tools match the pinned versions.
+[group('setup')]
+doctor:
+    cargo xtask doctor {{ tools }}
+
+# ---------------------------------------------------------------------------
+# Quality
+# ---------------------------------------------------------------------------
+
+# Format all Rust code.
+[group('quality')]
+fmt:
+    cargo fmt --all
+
+# Verify formatting without changing files.
+[group('quality')]
+fmt-check:
+    cargo fmt --all --check
+
+# Clippy (native and wasm32, warnings are errors) and architecture rules.
+[group('quality')]
+lint:
+    cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+    cargo clippy {{ wasm_crates }} --target wasm32-unknown-unknown --all-features --locked -- -D warnings
+    cargo xtask arch
+
+# Run unit, property and doc tests.
+[group('quality')]
+test:
+    cargo nextest run --workspace --all-features --locked
+    cargo test --workspace --doc --all-features --locked
+
+# Enforce line coverage on critical crates.
+[group('quality')]
+coverage:
+    cargo llvm-cov nextest --package lyrust-domain --all-features --locked --fail-under-lines {{ coverage_min }}
+
+# Build API docs; rustdoc warnings are errors.
+[group('quality')]
+docs:
+    cargo doc --workspace --no-deps --all-features --locked
+
+# Every local quality gate that CI runs on each pull request.
+[group('quality')]
+check: fmt-check lint test check-wasm docs
+
+# ---------------------------------------------------------------------------
+# Security
+# ---------------------------------------------------------------------------
+
+# Dependency advisories, licenses, bans, sources; workflow SAST; secret scan.
+[group('security')]
+security: audit-deps audit-workflows scan-secrets
+
+# cargo-deny (advisories, bans, licenses, sources) and cargo-audit.
+[group('security')]
+audit-deps:
+    cargo deny --locked check
+    cargo audit --deny warnings
+
+# Static analysis of GitHub Actions workflows.
+[group('security')]
+audit-workflows:
+    {{ require("zizmor") }} --min-severity low .github/workflows
+
+# Scan git history for committed secrets (requires gitleaks on PATH).
+[group('security')]
+scan-secrets:
+    {{ require("gitleaks") }} git --redact --no-banner --exit-code 1 .
+
+# ---------------------------------------------------------------------------
+# Build
+# ---------------------------------------------------------------------------
+
+# Compile the browser-targeted crates for wasm32-unknown-unknown (release).
+[group('build')]
+check-wasm:
+    cargo build {{ wasm_crates }} --target wasm32-unknown-unknown --release --locked
+
+# Build every workspace crate natively and the browser crates for wasm32.
+[group('build')]
+build: check-wasm
+    cargo build --workspace --all-features --locked
