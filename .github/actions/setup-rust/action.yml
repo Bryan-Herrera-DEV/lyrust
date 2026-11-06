@@ -1,0 +1,56 @@
+name: Set up Rust and pinned tools
+description: >-
+  Installs the toolchain from rust-toolchain.toml, restores the Cargo cache and
+  installs the developer tools pinned in the justfile (prebuilt, checksum-verified).
+
+inputs:
+  toolchain:
+    description: Install the Rust toolchain pinned in rust-toolchain.toml.
+    default: "true"
+  cache:
+    description: Restore and (on main only) save the Cargo build cache.
+    default: "true"
+  cache-key:
+    description: Extra cache key, for example the job name.
+    default: ""
+  tools:
+    description: Install the cargo tools pinned in the justfile (`ci_tools`).
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Install pinned Rust toolchain
+      if: inputs.toolchain == 'true'
+      shell: bash
+      run: |
+        rustup toolchain install
+        rustup show active-toolchain
+
+    - name: Restore Cargo cache
+      if: inputs.toolchain == 'true' && inputs.cache == 'true'
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      with:
+        key: ${{ inputs.cache-key }}
+        # Pull requests read the cache but never write it (cache-poisoning guard).
+        save-if: ${{ github.ref == 'refs/heads/main' }}
+
+    - name: Install just
+      uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      with:
+        # renovate: datasource=crate depName=just
+        tool: just@1.59.0
+        fallback: none
+
+    - name: Resolve tools pinned in the justfile
+      if: inputs.tools == 'true'
+      id: pins
+      shell: bash
+      run: echo "tools=$(just --evaluate ci_tools)" >> "$GITHUB_OUTPUT"
+
+    - name: Install pinned tools
+      if: inputs.tools == 'true'
+      uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      with:
+        tool: ${{ steps.pins.outputs.tools }}
+        fallback: none
