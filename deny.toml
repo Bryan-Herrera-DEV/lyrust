@@ -1,0 +1,54 @@
+# cargo-deny policy: advisories, licenses, bans and sources.
+# Run with `just audit-deps`. Rationale: docs/security/supply-chain.md.
+
+[graph]
+# Evaluate every platform Lyrust ships to, including the browser runtime.
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "wasm32-unknown-unknown",
+]
+all-features = true
+
+[advisories]
+# Vulnerabilities always fail. Unmaintained crates in the direct or transitive
+# graph fail too; exceptions need an entry in `ignore` with a reason and expiry.
+unmaintained = "all"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Only licenses present in the current graph. Adding one is a reviewed change:
+# permissive licenses (BSD, ISC, Zlib, BSL-1.0) are expected to be accepted;
+# copyleft licenses need an ADR because they constrain distribution.
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.93
+
+[licenses.private]
+# Workspace crates are `publish = false` and not yet licensed.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+deny = [
+    # Native TLS stacks have no place in a browser-first, local-first product;
+    # if networking is ever needed natively it must use rustls (ADR required).
+    { crate = "openssl", reason = "use rustls; native TLS requires an ADR" },
+    { crate = "openssl-sys", reason = "use rustls; native TLS requires an ADR" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
