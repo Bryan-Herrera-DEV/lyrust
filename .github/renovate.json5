@@ -1,0 +1,74 @@
+// Renovate is the primary dependency update mechanism (ADR-0011, ADR-0012).
+// Requires the Renovate GitHub App to be installed on the repository.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    ':semanticCommits',
+    ':dependencyDashboard',
+    'helpers:pinGitHubActionDigestsToSemver',
+  ],
+  timezone: 'UTC',
+  schedule: ['before 6am on monday'],
+  // Supply-chain cooldown: never propose a release younger than 7 days.
+  minimumReleaseAge: '7 days',
+  internalChecksFilter: 'strict',
+  prConcurrentLimit: 5,
+  labels: ['dependencies'],
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 6am on monday'],
+  },
+  packageRules: [
+    {
+      matchManagers: ['github-actions'],
+      groupName: 'GitHub Actions',
+    },
+    {
+      // Node.js major upgrades need an ADR update (AMO reviewers build with Node 24).
+      matchDepNames: ['node'],
+      allowedVersions: '<25',
+    },
+    {
+      // pnpm 12 is a rewrite; adopting it needs an ADR update.
+      matchDepNames: ['pnpm'],
+      allowedVersions: '<12',
+    },
+    {
+      matchDepNames: ['gitleaks/gitleaks'],
+      prBodyNotes: [
+        'Update `GITLEAKS_SHA256` in `.github/workflows/security.yml` from the release checksums file before merging.',
+      ],
+    },
+    {
+      matchDepNames: ['node', 'rust-lang/rustup'],
+      matchFileNames: ['.devcontainer/Dockerfile'],
+      prBodyNotes: [
+        'Update the per-architecture `*_SHA256_*` build arguments in `.devcontainer/Dockerfile` before merging.',
+      ],
+    },
+  ],
+  customManagers: [
+    {
+      // Rust toolchain pinned in rust-toolchain.toml.
+      customType: 'regex',
+      managerFilePatterns: ['/(^|/)rust-toolchain\\.toml$/'],
+      matchStrings: ['channel\\s*=\\s*"(?<currentValue>\\d+\\.\\d+\\.\\d+)"'],
+      depNameTemplate: 'rust-lang/rust',
+      datasourceTemplate: 'github-releases',
+    },
+    {
+      // `# renovate:` / `// renovate:` annotated pins: crate@X.Y.Z or KEY=X.Y.Z / KEY: X.Y.Z.
+      customType: 'regex',
+      managerFilePatterns: [
+        '/(^|/)justfile$/',
+        '/^\\.github/(workflows|actions)/.+\\.ya?ml$/',
+        '/^\\.devcontainer/.+$/',
+      ],
+      matchStrings: [
+        '(#|//) renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[^\\n]*?@(?<currentValue>\\d+\\.\\d+\\.\\d+)',
+        '(#|//) renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+(ARG )?\\w+(=|: )(?<currentValue>\\d+\\.\\d+\\.\\d+)',
+      ],
+    },
+  ],
+}
