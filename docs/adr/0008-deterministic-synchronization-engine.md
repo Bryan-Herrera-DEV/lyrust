@@ -84,6 +84,52 @@ specified in the Phase 1 synchronization specification.
 The specification must choose one and document rounding rules at the
 boundaries.
 
+## Decision update 2026-12-03: milliseconds
+
+The time representation is **integer milliseconds** (still *Proposed*,
+pending review together with the rest of this ADR). Implemented in
+`lyrust-domain::time`, `lyrust-sync` and `lyrust-wasm`.
+
+Rationale:
+
+- Provider and lyrics sources are already millisecond-grained: Spotify reports
+  `progress_ms`, and LRC uses centiseconds or milliseconds.
+- The accuracy target is 100 ms, so 1 ms resolution leaves two orders of
+  magnitude of headroom.
+- The truncation concern above does not apply: the engine always measures
+  `now - anchor.observed_at` from the snapshot instant and never accumulates
+  small deltas.
+
+Types and rules:
+
+| Type | Representation | Notes |
+| --- | --- | --- |
+| `MediaPosition` | `u64` ms | position on a track timeline |
+| `MediaDuration` | `u64` ms | non-negative length |
+| `MonotonicInstant` | `u64` ms | reading of one page's monotonic clock |
+| `SyncOffset` | `i64` ms, bounded to ±600 000 | validated constructor, typed error |
+
+- All arithmetic **saturates** (at 0 and `u64::MAX`). Elapsed time between
+  out-of-order clock readings is zero, never negative.
+- **Sign convention:** a positive `SyncOffset` shows lyrics **earlier**
+  (`lookup = position + offset`), matching the LRC `[offset:]` tag. The LRC
+  tag is applied at parse time (`start = timestamp - offset`).
+- **Harness boundary:** `performance.now()` values (f64) are validated
+  (finite, 0 ≤ value ≤ 2^53 − 1) and floored to whole milliseconds. Offsets
+  are truncated toward zero. Invalid clock readings in per-frame queries
+  degrade to "unknown" (`NaN` / `-1` / `false`) instead of throwing.
+- **Engine behavior** (`lyrust-sync`):
+  - Snapshots observed strictly before the current anchor are ignored as out
+    of order.
+  - The playing position is clamped to the track duration when it is known.
+  - A playing anchor older than 10 s is reported as stale (degraded).
+  - Among duplicate timestamps, the last line of the equal group is active.
+  - Lyrics loaded for an older `Generation` are rejected.
+
+Still open for Phase 1 follow-ups: the smoothing policy for small drift
+corrections (snapshots currently replace the anchor), and Criterion
+benchmarks.
+
 ## Consequences
 
 ### Positive
