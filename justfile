@@ -38,7 +38,10 @@ tools := just_pin + " " + cargo_tools
 ci_tools := replace(cargo_tools, " ", ",")
 
 # Crates that must compile for the browser (wasm32-unknown-unknown).
-wasm_crates := "--package lyrust-domain"
+wasm_crates := "--package lyrust-domain --package lyrust-lyrics"
+
+# Critical crates held to the coverage gate.
+coverage_crates := "--package lyrust-domain --package lyrust-lyrics"
 
 # Minimum line coverage for critical crates (docs/engineering/quality-gates.md).
 coverage_min := "90"
@@ -93,7 +96,7 @@ test:
 # Enforce line coverage on critical crates.
 [group('quality')]
 coverage:
-    cargo llvm-cov nextest --package lyrust-domain --all-features --locked --fail-under-lines {{ coverage_min }}
+    cargo llvm-cov nextest {{ coverage_crates }} --all-features --locked --fail-under-lines {{ coverage_min }}
 
 # Build API docs; rustdoc warnings are errors.
 [group('quality')]

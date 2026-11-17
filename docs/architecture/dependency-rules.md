@@ -34,10 +34,11 @@ core without maintaining a deny list.
 
 Current rules:
 
-| Crate | Layer | Allowed external crates |
-| --- | --- | --- |
-| `lyrust-domain` | Domain | `thiserror` |
-| `xtask` | Tooling | any |
+| Crate | Layer | Allowed external crates | Workspace dependencies |
+| --- | --- | --- | --- |
+| `lyrust-domain` | Domain | `thiserror` | — |
+| `lyrust-lyrics` | Domain | `thiserror` | `lyrust-domain` |
+| `xtask` | Tooling | any | — |
 
 ## What the check reports
 

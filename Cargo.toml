@@ -2,10 +2,12 @@
 resolver = "3"
 members = [
     "crates/lyrust-domain",
+    "crates/lyrust-lyrics",
     "xtask",
 ]
 default-members = [
     "crates/lyrust-domain",
+    "crates/lyrust-lyrics",
 ]
 
 [workspace.package]
@@ -17,6 +19,7 @@ publish = false
 [workspace.dependencies]
 # Product crates may only use dependencies declared here.
 # Every addition requires a justification in the pull request (see AGENTS.md).
+lyrust-domain = { path = "crates/lyrust-domain" }
 thiserror = "2.0.21"
 
 # Test and tooling dependencies.
