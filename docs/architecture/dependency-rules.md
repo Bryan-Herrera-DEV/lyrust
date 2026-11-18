@@ -38,6 +38,7 @@ Current rules:
 | --- | --- | --- | --- |
 | `lyrust-domain` | Domain | `thiserror` | — |
 | `lyrust-lyrics` | Domain | `thiserror` | `lyrust-domain` |
+| `lyrust-sync` | Domain | `thiserror` | `lyrust-domain` |
 | `xtask` | Tooling | any | — |
 
 ## What the check reports

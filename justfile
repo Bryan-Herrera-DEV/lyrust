@@ -38,10 +38,10 @@ tools := just_pin + " " + cargo_tools
 ci_tools := replace(cargo_tools, " ", ",")
 
 # Crates that must compile for the browser (wasm32-unknown-unknown).
-wasm_crates := "--package lyrust-domain --package lyrust-lyrics"
+wasm_crates := "--package lyrust-domain --package lyrust-lyrics --package lyrust-sync"
 
 # Critical crates held to the coverage gate.
-coverage_crates := "--package lyrust-domain --package lyrust-lyrics"
+coverage_crates := "--package lyrust-domain --package lyrust-lyrics --package lyrust-sync"
 
 # Minimum line coverage for critical crates (docs/engineering/quality-gates.md).
 coverage_min := "90"

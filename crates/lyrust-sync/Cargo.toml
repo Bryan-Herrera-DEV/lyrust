@@ -1,0 +1,17 @@
+[package]
+name = "lyrust-sync"
+description = "Deterministic lyrics synchronization engine (pure, clock-injected)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+lyrust-domain.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

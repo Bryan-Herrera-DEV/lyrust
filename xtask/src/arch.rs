@@ -87,6 +87,11 @@ pub(crate) const RULES: &[CrateRule] = &[
         external_allowlist: Some(&["thiserror"]),
     },
     CrateRule {
+        name: "lyrust-sync",
+        layer: Layer::Domain,
+        external_allowlist: Some(&["thiserror"]),
+    },
+    CrateRule {
         name: "xtask",
         layer: Layer::Tooling,
         external_allowlist: None,

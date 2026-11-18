@@ -3,11 +3,13 @@ resolver = "3"
 members = [
     "crates/lyrust-domain",
     "crates/lyrust-lyrics",
+    "crates/lyrust-sync",
     "xtask",
 ]
 default-members = [
     "crates/lyrust-domain",
     "crates/lyrust-lyrics",
+    "crates/lyrust-sync",
 ]
 
 [workspace.package]
