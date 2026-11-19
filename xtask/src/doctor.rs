@@ -62,6 +62,13 @@ const KNOWN_TOOLS: &[Tool] = &[
         required: false,
         needed_for: "just security",
     },
+    Tool {
+        krate: "wasm-bindgen-cli",
+        program: "wasm-bindgen",
+        args: &["--version"],
+        required: false,
+        needed_for: "just wasm",
+    },
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

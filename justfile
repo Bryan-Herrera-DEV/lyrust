@@ -31,14 +31,18 @@ audit_pin := "cargo-audit@0.23.0"
 # renovate: datasource=crate depName=zizmor
 zizmor_pin := "zizmor@1.33.1"
 
-cargo_tools := nextest_pin + " " + llvm_cov_pin + " " + deny_pin + " " + audit_pin + " " + zizmor_pin
+# Must equal the `wasm-bindgen` crate version in Cargo.toml exactly.
+# renovate: datasource=crate depName=wasm-bindgen-cli
+wasm_bindgen_pin := "wasm-bindgen-cli@0.2.130"
+
+cargo_tools := nextest_pin + " " + llvm_cov_pin + " " + deny_pin + " " + audit_pin + " " + zizmor_pin + " " + wasm_bindgen_pin
 tools := just_pin + " " + cargo_tools
 
 # Comma-separated form consumed by taiki-e/install-action in CI.
 ci_tools := replace(cargo_tools, " ", ",")
 
 # Crates that must compile for the browser (wasm32-unknown-unknown).
-wasm_crates := "--package lyrust-domain --package lyrust-lyrics --package lyrust-sync"
+wasm_crates := "--package lyrust-domain --package lyrust-lyrics --package lyrust-sync --package lyrust-wasm"
 
 # Critical crates held to the coverage gate.
 coverage_crates := "--package lyrust-domain --package lyrust-lyrics --package lyrust-sync"
@@ -139,6 +143,12 @@ scan-secrets:
 [group('build')]
 check-wasm:
     cargo build {{ wasm_crates }} --target wasm32-unknown-unknown --release --locked
+
+# Build the WASM core and generate JS bindings into packages/lyrust-wasm/pkg.
+[group('build')]
+wasm:
+    cargo build --package lyrust-wasm --target wasm32-unknown-unknown --release --locked
+    {{ require("wasm-bindgen") }} --target web --out-dir packages/lyrust-wasm/pkg --out-name lyrust_wasm target/wasm32-unknown-unknown/release/lyrust_wasm.wasm
 
 # Build every workspace crate natively and the browser crates for wasm32.
 [group('build')]

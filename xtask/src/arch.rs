@@ -92,6 +92,11 @@ pub(crate) const RULES: &[CrateRule] = &[
         external_allowlist: Some(&["thiserror"]),
     },
     CrateRule {
+        name: "lyrust-wasm",
+        layer: Layer::Harness,
+        external_allowlist: None,
+    },
+    CrateRule {
         name: "xtask",
         layer: Layer::Tooling,
         external_allowlist: None,

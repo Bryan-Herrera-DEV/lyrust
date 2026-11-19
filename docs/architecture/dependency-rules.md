@@ -39,7 +39,14 @@ Current rules:
 | `lyrust-domain` | Domain | `thiserror` | — |
 | `lyrust-lyrics` | Domain | `thiserror` | `lyrust-domain` |
 | `lyrust-sync` | Domain | `thiserror` | `lyrust-domain` |
+| `lyrust-wasm` | Harness | any (currently `wasm-bindgen` only) | `lyrust-domain`, `lyrust-lyrics`, `lyrust-sync` |
 | `xtask` | Tooling | any | — |
+
+`lyrust-wasm` is the only crate allowed to depend on `wasm-bindgen`. The
+pure crates' allowlists keep `wasm-bindgen`, `js-sys` and `web-sys` out of
+them. Even with generated `wasm-bindgen` glue, the harness builds under the
+workspace-wide `unsafe_code = "forbid"`. Verified on 2026-12-03 with Clippy
+for native and `wasm32-unknown-unknown`.
 
 ## What the check reports
 
