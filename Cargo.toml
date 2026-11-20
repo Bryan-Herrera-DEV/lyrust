@@ -59,3 +59,10 @@ print_stderr = "warn"
 allow_attributes_without_reason = "deny"
 undocumented_unsafe_blocks = "deny"
 
+# Release builds ship to the browser as WebAssembly: optimize for size.
+# Tests and coverage use the dev/test profiles and keep unwinding panics.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
