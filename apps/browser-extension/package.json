@@ -5,6 +5,7 @@
   "description": "Lyrust browser extension (Chrome, Edge, Firefox; Manifest V3).",
   "type": "module",
   "scripts": {
+    "prepare": "wxt prepare",
     "dev:chrome": "wxt -b chrome",
     "dev:firefox": "wxt -b firefox --mv3",
     "build:chrome": "wxt build -b chrome",
