@@ -15,12 +15,16 @@
     "zip:edge": "wxt zip -b edge",
     "zip:firefox": "wxt zip -b firefox --mv3",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint:firefox": "web-ext lint --source-dir .output/firefox-mv3 --self-hosted=false",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@lyrust/wasm": "workspace:*"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "24.19.4",
     "@wxt-dev/module-svelte": "2.0.5",
@@ -30,6 +34,7 @@
     "typescript": "6.0.3",
     "vite": "8.3.8",
     "vitest": "5.1.2",
+    "web-ext": "10.8.0",
     "wxt": "0.21.5"
   }
 }
