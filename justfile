@@ -1,7 +1,7 @@
 # Lyrust task runner — the canonical entry point for developers, agents and CI.
 # Run `just` to list recipes. Recipes exist only for capabilities that exist;
-# upcoming recipes (dev, dev-chrome, dev-firefox, dev-playground, test-wasm)
-# are tracked in docs/roadmap/backlog.md.
+# upcoming recipes (dev-playground, test-wasm) are tracked in
+# docs/roadmap/backlog.md.
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
 
@@ -49,6 +49,9 @@ coverage_crates := "--package lyrust-domain --package lyrust-lyrics --package ly
 
 # Minimum line coverage for critical crates (docs/engineering/quality-gates.md).
 coverage_min := "90"
+
+# The browser extension package (pnpm workspace filter).
+ext := "pnpm --filter @lyrust/browser-extension"
 
 # List available recipes.
 default:
@@ -109,7 +112,7 @@ docs:
 
 # Every local quality gate that CI runs on each pull request.
 [group('quality')]
-check: fmt-check lint test check-wasm docs
+check: fmt-check lint test check-wasm docs check-ext
 
 # ---------------------------------------------------------------------------
 # Security
@@ -154,3 +157,48 @@ wasm:
 [group('build')]
 build: check-wasm
     cargo build --workspace --all-features --locked
+
+# ---------------------------------------------------------------------------
+# Browser extension (Chrome, Edge, Firefox — Manifest V3)
+# ---------------------------------------------------------------------------
+
+# Run the extension in Chrome with live reload.
+[group('extension')]
+dev-chrome: wasm
+    {{ ext }} run dev:chrome
+
+# Run the extension in Firefox (MV3) with live reload.
+[group('extension')]
+dev-firefox: wasm
+    {{ ext }} run dev:firefox
+
+# Type-check (svelte-check, warnings are errors) and unit-test the extension.
+[group('extension')]
+check-ext: wasm
+    {{ ext }} run typecheck
+    {{ ext }} run test
+
+# Production builds for Chrome, Edge and Firefox (.output/<browser>-mv3).
+[group('extension')]
+build-ext: wasm
+    {{ ext }} run build:chrome
+    {{ ext }} run build:edge
+    {{ ext }} run build:firefox
+
+# Store-ready zips for every browser, plus the Firefox sources zip for AMO.
+[group('extension')]
+zip-ext: wasm
+    {{ ext }} run zip:chrome
+    {{ ext }} run zip:edge
+    {{ ext }} run zip:firefox
+
+# Mozilla's add-on linter on the Firefox build (the checks AMO runs).
+[group('extension')]
+lint-firefox: build-ext
+    {{ ext }} run lint:firefox
+
+# End-to-end tests in Playwright Chromium against the built Chrome extension.
+[group('extension')]
+test-e2e: build-ext
+    {{ ext }} exec playwright install chromium
+    {{ ext }} run test:e2e
