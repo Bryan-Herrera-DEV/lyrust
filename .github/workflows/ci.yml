@@ -72,11 +72,47 @@ jobs:
           cache-key: coverage
       - run: just coverage
 
+  extension:
+    name: Browser extension (typecheck, unit, builds, AMO lint, E2E)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-rust
+        with:
+          cache-key: extension
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Install pnpm (version pinned in package.json) and dependencies
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
+      - run: just check-ext
+      - run: just zip-ext
+      - name: Lint the Firefox build with Mozilla's add-on linter
+        run: pnpm --filter @lyrust/browser-extension run lint:firefox
+      - name: End-to-end tests (Playwright Chromium)
+        run: |
+          pnpm --filter @lyrust/browser-extension exec playwright install --with-deps chromium
+          pnpm --filter @lyrust/browser-extension run test:e2e
+      - name: Upload store packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lyrust-extension-${{ github.sha }}
+          path: apps/browser-extension/.output/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
   # Single required status check for branch protection.
   ci-success:
     name: CI success
     if: always()
-    needs: [quality, test, coverage]
+    needs: [quality, test, coverage, extension]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
