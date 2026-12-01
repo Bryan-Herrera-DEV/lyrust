@@ -7,7 +7,20 @@ The official pages listed in §6 were read on 2026-12-03. Re-verify them
 before any Phase 4 work: Spotify changed its developer rules several times in
 2025–2026.
 
-## 1. Conclusion
+## 0. Authorization status (2026-12-03)
+
+| Item | Status |
+| --- | --- |
+| Product owner statement | "Spotify ya dio permiso" (Spotify has already given permission), received 2026-12-03 |
+| Written authorization on file | **Pending.** Reference not yet provided |
+| Scope covered (lyrics sync? quota mode? client ID?) | **Unknown until the document is on file** |
+| Integration state | Built in v0.1.0 (ADR-0009, decision update 2026-12-03), with the boundaries in §4 |
+| Release gate | Public store distribution is blocked until the reference is recorded here and the privacy policy and end-user terms exist (backlog P4-0, P4-5) |
+
+Sections 1–5 below remain the baseline assessment of the **public** rules.
+They are what applies if the written authorization does not cover this use.
+
+## 1. Conclusion (baseline, without a specific authorization)
 
 **Spotify prohibits the core use case of a Spotify-driven lyrics overlay.**
 Spotify's Compliance Tips list, as a use that is not allowed:
@@ -58,23 +71,24 @@ serve the general public. Extended quota is out of reach for an individual or
 early-stage project. Even a compliant metadata-only integration would only
 work for up to 5 allowlisted users per client ID.
 
-## 4. Engineering controls (target, Phase 4)
+## 4. Engineering controls (implemented in v0.1.0)
 
-These controls are designed now so a future integration cannot drift into
-prohibited territory:
-
-- **Capability gating.** `ProviderCapabilities` separates `playback_metadata`
-  from `lyrics_sync_allowed`. The Spotify adapter hard-codes
-  `lyrics_sync_allowed = false`, and the application layer refuses to start a
-  sync session for a provider without that capability.
-- **Separate switches.** Spotify metadata access is its own user setting,
-  independent of any lyrics feature.
-- **Minimum scopes.** Only `user-read-playback-state` or
-  `user-read-currently-playing`, never playback-control scopes.
+- **Explicit enablement.** Synchronization against Spotify playback was turned
+  on by an ADR update that records the product owner's statement, not by
+  configuration (ADR-0009, decision update 2026-12-03).
+- **User-initiated connection.** Nothing contacts Spotify until the user saves
+  a client ID and clicks Connect. Disconnect deletes the tokens.
+- **Minimum scope.** Only `user-read-currently-playing`, never
+  playback-control scopes.
 - **No third-party transfer.** Spotify metadata never leaves the device and is
   never used to query external lyrics services.
-- **No persistence.** Spotify metadata stays in memory, with no listening
-  history and no persistent cache.
+- **No persistence of Spotify content.** Track titles, artists, position and
+  album stay in memory and are never written to storage. The only persisted
+  Spotify value is the track URI, used as the key for a lyrics file **the
+  user** loaded for that track; deleting the file or all data removes it.
+  Confirm this against the written authorization.
+- **Attribution.** The lyrics window links back to the track on Spotify, and
+  the options page states the source and the trademark.
 - **Forbidden techniques** (never, regardless of authorization): private
   endpoints, session cookies, internal tokens, reading or modifying the
   open.spotify.com DOM, audio interception, DRM circumvention.
