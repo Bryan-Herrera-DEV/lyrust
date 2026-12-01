@@ -115,3 +115,25 @@ Adopt option 1.
 - [Technology assessment](../engineering/technology-assessment.md)
 - [Threat model](../security/threat-model.md)
 - ADR-0001, ADR-0003, ADR-0005, ADR-0008
+
+## Decision update 2026-12-03: WASM runs in the rendering pages
+
+v0.1.0 refines where the core runs:
+
+- The **lyrics window** (an extension page) instantiates the WASM engine and
+  renders from it with `requestAnimationFrame`. Each rendering surface owns
+  one engine instance.
+- The **background** stays a thin TypeScript adapter: Spotify OAuth, polling,
+  storage and fan-out of validated playback snapshots over a versioned port
+  (`lyrust/state/v1`). It does not load WASM, which avoids module-worker and
+  dynamic-import constraints in the Chrome service worker.
+- Snapshots carry `sampledAgoMs`. Each page maps it onto its own
+  `performance.now()` clock, so engines in different contexts estimate the
+  same position.
+- **No content scripts** in v0.1.0. The overlay is an extension window, plus
+  Document Picture-in-Picture on Chromium for always-on-top. An in-page
+  overlay (Shadow DOM) is future work; it would need its own engine
+  instance and an ADR for the extra host permissions.
+
+Synchronization logic is still only in Rust. TypeScript forwards snapshots
+and renders indices (verified by `e2e/sync.spec.ts`).

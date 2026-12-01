@@ -156,3 +156,36 @@ Adopt option 1.
 - [Spotify compliance](../compliance/spotify.md)
 - [Threat model](../security/threat-model.md)
 - ADR-0007, ADR-0010
+
+## Decision update 2026-12-03: authorization asserted, integration built
+
+**Trigger.** On 2026-12-03 the product owner stated in writing (project chat)
+that Spotify has authorized Lyrust's use case and asked for the integration to
+be built. The authorization document itself is **not yet on file**. Attaching
+its reference (date, Spotify contact or ticket, scope, the client ID it covers,
+quota mode) to [Spotify compliance](../compliance/spotify.md) §0 is a release
+blocker (backlog P4-0).
+
+**What changed.**
+
+| Before | Now (v0.1.0) |
+| --- | --- |
+| No Spotify code, no Spotify host permissions | Background adapter with Authorization Code + PKCE (S256), `host_permissions` for `accounts.spotify.com` and `api.spotify.com` only |
+| `spotify_lyrics_sync` capability off with no toggle | Synchronization of **user-supplied** LRC files to Spotify playback is enabled, on the strength of the product owner's statement |
+
+**Unchanged boundaries.** These still hold regardless of authorization:
+
+- Read-only scope `user-read-currently-playing`; no playback control.
+- No lyrics from Spotify (there is no public API) and no scraping. Lyrics come
+  only from files the user loads.
+- Spotify metadata stays in memory. Only the track URI is used as the local
+  key for the user's own lyrics file. No listening history, no third-party
+  transfer, no telemetry.
+- No private endpoints, cookies, DOM access to the Spotify player, or audio
+  access.
+- Client ID supplied per installation (options page or build-time variable),
+  never committed.
+
+**If the written authorization does not cover this scope**, revert to the
+original decision by removing the Spotify adapter and its host permissions
+before any public release.
