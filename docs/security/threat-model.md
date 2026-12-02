@@ -81,3 +81,29 @@ flowchart LR
   background. Verify in Phase 3.
 - No security review by a second person has happened yet. One is required
   before any store release (Phase 6).
+
+## 6. Status update: v0.1.0 (2026-12-03)
+
+| ID | Status in v0.1.0 |
+| --- | --- |
+| T1, T2 | **Not applicable yet.** No content scripts and no `web_accessible_resources`. Lyrics render as text nodes in extension pages only; `{@html}` is unused |
+| T3 | **Implemented.** `isOwnExtensionPage` checks `sender.id` and the extension origin; `parseRequest` and `parsePortMessage` reject unknown versions, types and fields (unit and E2E tested) |
+| T4 | **Implemented.** Tokens are read and written only by the background. Refresh token in `storage.local`, access token in `storage.session`; pages never receive them |
+| T5, T6 | **Implemented.** Input limits (512 KiB, 10,000 lines, 64 timestamps per line, 1,000 characters per line) enforced in Rust and before storage; parser property-tested for no panics |
+| T7 | **Implemented.** PKCE S256, 256-bit `state` with constant-time comparison, exact redirect origin and path check, minimal read-only scope |
+| T8 | **Implemented.** `Retry-After` honored (1 s–10 min), jittered exponential backoff (≤ 60 s), polling only while a page is subscribed (2/5/8 s cadence) |
+| T9 | **Partial.** Field-level settings repair (unit tested); no multi-version migration yet |
+| T10 | **Implemented.** Spotify metadata in memory only; the track URI is stored solely as the key of a user-loaded lyrics file; Delete all data and Disconnect controls exist |
+| T13 | **Implemented.** CSP `script-src 'self' 'wasm-unsafe-eval'; object-src 'self'`; Mozilla's linter reports 0 errors |
+
+New residual risks:
+
+- **Refresh token at rest.** `storage.local` is unencrypted on disk. Browsers
+  offer extensions no OS keystore, and encrypting with a locally stored key
+  adds nothing. Mitigations: 6-month expiry, minimal scope, a disconnect
+  control.
+- **Client ID exposure.** The client ID is visible in the options page and
+  in any build that embeds one. That is inherent to public OAuth clients;
+  Spotify's terms on Security Codes still apply (backlog P4-0).
+- **Picture-in-Picture** copies the page's stylesheets into a new window
+  that shares the extension origin. It does not create a new trust boundary.
