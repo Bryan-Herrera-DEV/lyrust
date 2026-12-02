@@ -43,9 +43,21 @@ missing) or `[FAIL]` (a required tool missing), and exits non-zero on any
 | `just security` | `audit-deps` (cargo-deny, cargo-audit), `audit-workflows` (zizmor), `scan-secrets` (gitleaks) |
 | `just check` | `fmt-check`, `lint`, `test`, `check-wasm`, `docs` |
 
-Recipes that do not exist yet (`dev`, `dev-chrome`, `dev-firefox`,
-`dev-playground`, `test-wasm`) arrive with the capability they run (Phases 2–3).
-The justfile does not contain placeholder recipes.
+Extension recipes:
+
+| Command | What it does |
+| --- | --- |
+| `just wasm` | Builds the Rust core for wasm32 and generates bindings into `packages/lyrust-wasm/pkg` (needs `wasm-bindgen-cli` 0.2.130) |
+| `just dev-chrome` / `just dev-firefox` | Runs the extension with live reload |
+| `just check-ext` | svelte-check and Vitest (part of `just check`) |
+| `just build-ext` / `just zip-ext` | Production builds and store zips for Chrome, Edge and Firefox |
+| `just lint-firefox` | Mozilla's add-on linter |
+| `just test-e2e` | Playwright Chromium end-to-end tests |
+
+Installing, connecting Spotify and releasing:
+[release.md](release.md). Recipes that do not exist yet (`dev-playground`,
+`test-wasm`) arrive with their capability. The justfile contains no
+placeholder recipes.
 
 ## 4. Repository layout (Phase 0)
 

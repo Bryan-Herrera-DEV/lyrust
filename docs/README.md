@@ -14,6 +14,7 @@
 | Engineering | [Development guide](engineering/development.md) | Active |
 | | [Testing strategy and quality gates](engineering/quality-gates.md) | Active |
 | | [Technology compatibility assessment](engineering/technology-assessment.md) | 2026-12-03 |
+| | [Build, install and release the extension](engineering/release.md) | v0.1.0 |
 | Roadmap | [Backlog](roadmap/backlog.md) | Active |
 | | [Phase 0 report](roadmap/phase-0-report.md) | Final |
 | Operations | Release guide, runbooks | Phase 3 / 6 |

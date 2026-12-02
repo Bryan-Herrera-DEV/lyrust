@@ -45,7 +45,7 @@ matching the cooldown policy.
 | --- | --- | --- | --- |
 | Node.js | 24.23.0 (LTS "Krypton") | ✅ | Node 26 is the newest LTS line, but **AMO reviewers rebuild sources with Node 24** (24.14.0, Ubuntu 24.04 ARM64), so 24 keeps builds reproducible for review. Local 24.16.0 works (`engines: >=24.11.0`) |
 | pnpm | 11.29.0 | ✅ | pnpm switches itself to the pinned version (`pmOnFail: download`). pnpm 12 is current but a rewrite; adopting it needs an ADR (Renovate is capped at `<12`) |
-| TypeScript | 7.0.2 latest; 6.0.3 | 🟡 Phase 2 / ⚠️ | `tsconfig.base.json` compiles cleanly under both. TypeScript 7 is the native compiler; `svelte-check` and other tools that use the TypeScript JS API may need 6.x. Decide in Phase 2 |
+| TypeScript | **6.0.3** (adopted) | ✅ | `svelte-check` 4.7.8 declares support for `typescript ^5 \|\| ^6` only, so 7.x is not adopted yet |
 | WXT | 0.21.5 | 🟡 Phase 3 / ⚠️ | Pre-1.0 (pin exact versions). Needs Node ≥ 22 and Vite 8 through the Svelte module. Builds MV2 for Firefox by default, so MV3 needs `manifestVersion: 3`. `wxt zip` produces the AMO sources zip |
 | @wxt-dev/module-svelte | 2.0.5 | 🟡 Phase 3 | Peer dependencies `svelte >=5`, `wxt >=0.18.6` |
 | Svelte | 5.60.1 | 🟡 Phase 2 | Runes; with Tailwind, avoid `<style>` blocks or use `@reference` |

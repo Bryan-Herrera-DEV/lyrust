@@ -18,9 +18,12 @@ Decision record: [ADR-0011](../adr/0011-testing-and-quality-gates.md).
 | Secret scan | `just scan-secrets` (CI) | yes | ✅ active |
 | Trivy filesystem scan | CI | yes | ✅ active |
 | CodeQL | CI | yes (needs code scanning) | ⚠️ needs GitHub Advanced Security on private repositories |
-| Frontend type check, Vitest | — | — | 🟡 Phase 2 |
-| WASM tests (`wasm-bindgen-test`) | `just test-wasm` | — | 🟡 Phase 2 |
-| Browser lifecycle and E2E (Playwright, web-ext) | — | — | 🟡 Phase 3 |
+| Extension type check (svelte-check, warnings are errors) and Vitest (36 tests) | `just check-ext` (in `just check`) | yes | ✅ active |
+| Store builds and zips (Chrome, Edge, Firefox, plus sources) | `just zip-ext` | yes | ✅ active (CI artifact) |
+| Mozilla add-on linter | `just lint-firefox` | yes (errors) | ✅ active: 0 errors, 1 documented warning |
+| E2E in Playwright Chromium (9 tests, including mocked-Spotify sync) | `just test-e2e` | yes | ✅ active |
+| WASM tests (`wasm-bindgen-test`) | — | — | 🟡 backlog (WASM is covered by E2E) |
+| Firefox runtime E2E | — | — | 🟡 backlog P3-9 |
 | Benchmarks and regression thresholds | — | — | 🟡 Phase 1 (Criterion); CI gating later |
 | Fuzzing | — | — | 🟡 Phase 1 (cargo-fuzz, scheduled CI) |
 
