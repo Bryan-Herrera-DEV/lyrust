@@ -12,9 +12,34 @@ delivery is deferred by product-owner decision and is not designed here.
 
 Lyrust is a **modular monolith** organized as **ports and adapters**. A pure
 Rust core holds the domain model and the synchronization engine. It compiles
-to WebAssembly and runs inside the extension's background context. TypeScript
-holds only presentation code and the browser's own capabilities, which the
-core reaches through ports.
+to WebAssembly. TypeScript holds only presentation code and the browser's own
+capabilities.
+
+> **As built in v0.1.0** ([ADR-0004 update](../adr/0004-webassembly-browser-runtime.md)):
+> the WASM engine runs in the **lyrics window page**, not in the background.
+> The background is a thin TypeScript adapter (Spotify OAuth PKCE, polling,
+> storage). It sends validated snapshots over the `lyrust/state/v1` port.
+> There are no content scripts. The diagram below shows the original target;
+> the in-page overlay is backlog item P3-12.
+
+```mermaid
+flowchart LR
+  subgraph BG["Background (SW / event page) — TypeScript"]
+    S["SpotifySession<br/>PKCE · single-flight refresh · adaptive polling"]
+    ST[("storage.local / session")]
+    S <--> ST
+  end
+  subgraph PAGE["Lyrics window (extension page)"]
+    E["WASM LyricsEngine<br/>(lyrust-sync + lyrust-lyrics)"]
+    UI["Svelte 5 view · rAF"]
+    UI -- "activeLine(now)" --> E
+  end
+  POP["Popup / Options"]
+  S -- "port: state (sampledAgoMs)" --> PAGE
+  S -- "port: state" --> POP
+  PAGE -- "requests (validated)" --> S
+  API["api.spotify.com<br/>currently-playing"] -- "read-only" --> S
+```
 
 ```mermaid
 flowchart LR

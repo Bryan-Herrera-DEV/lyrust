@@ -36,16 +36,25 @@ just coverage   # ≥ 90 % line coverage on critical crates
 just security   # cargo-deny, cargo-audit, zizmor, gitleaks
 ```
 
-A change is not done until `just check` passes. Run `just coverage` when you
-touch critical crates, and `just security` when you change dependencies or
-workflows.
+Extension: `just build-ext`, `just zip-ext`, `just lint-firefox`,
+`just test-e2e`, `just dev-chrome`, `just dev-firefox`
+([release guide](docs/engineering/release.md)).
+
+A change is not done until `just check` passes; it covers Rust and the
+extension's typecheck and unit tests. Run `just coverage` when you touch
+critical crates, `just test-e2e` when you touch the extension, and
+`just security` when you change dependencies or workflows.
 
 ## 4. Hard rules
 
-1. **No live Spotify lyrics synchronization.** It is prohibited by Spotify's
-   rules (ADR-0009). Never reverse-engineer private endpoints, use session
-   cookies, extract internal tokens, read or modify the Spotify web player
-   DOM, or intercept audio.
+1. **Spotify stays inside the ADR-0009 boundaries.** Synchronization of
+   user-supplied lyrics to Spotify playback is enabled on the product owner's
+   statement of authorization (written reference pending, see
+   docs/compliance/spotify.md §0). Keep the read-only scope, take lyrics only
+   from user files, persist no Spotify content, and never add playback
+   control. Never reverse-engineer private endpoints, use session cookies,
+   extract internal tokens, read or modify the Spotify web player DOM, or
+   intercept audio.
 2. **Domain purity.** `lyrust-domain` (and future Ports and Application crates)
    must not depend on browser APIs, `wasm-bindgen`, runtimes, HTTP, storage
    or provider code. `cargo xtask arch` enforces this. Do not weaken it to
@@ -105,8 +114,13 @@ prerequisite is missing, never print fake success.
   `Result`) and `#[non_exhaustive]` on public error enums.
 - Tests: assert specific error variants and values; property tests use
   independent oracles; time-based tests use an injected clock.
-- TypeScript (Phase 2+): extend `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`,
-  `exactOptionalPropertyTypes`). No sync logic in TypeScript.
+- TypeScript 6.0.3 (svelte-check does not support 7.x yet). Extend
+  `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`, `erasableSyntaxOnly`). No sync logic in
+  TypeScript: pages forward snapshots to the WASM engine and render indices.
+- Extension boundaries: every message is validated (`src/lib/protocol.ts`);
+  only the background touches credentials; no content scripts; text is never
+  rendered as HTML (`{@html}` is forbidden).
 - Documentation, identifiers, commit messages and ADRs are in English.
 
 ## 7. When to stop and ask
