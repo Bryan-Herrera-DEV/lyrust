@@ -1,7 +1,51 @@
 # Implementation backlog
 
-Status: 2026-12-03, end of Phase 0. Desktop (former Phase 5) is **deferred**
-by product decision and has no items here.
+Status: 2026-12-03, **v0.1.0 development builds**. Phases 1–4 were
+accelerated at the product owner's request. Desktop (former Phase 5) stays
+**deferred**.
+
+## Progress snapshot (v0.1.0)
+
+| Item | State | Notes |
+| --- | --- | --- |
+| P1-1 time model | ✅ | Integer milliseconds (ADR-0008 update) |
+| P1-2 domain model | 🟡 | Time, lyrics and identifiers done. `Track`, `PlaybackState`, `ProviderCapabilities` and `OverlaySettings` live in TypeScript adapters for now |
+| P1-3 crate boundaries | ✅ | `lyrust-lyrics` and `lyrust-sync` are separate Domain-layer crates |
+| P1-4 LRC parser | ✅ | Limits, typed errors, never panics |
+| P1-5 property tests / fuzzing | 🟡 | proptest done; cargo-fuzz target missing |
+| P1-6 sync specification doc | ❌ | Behavior is covered by tests; the document is not written |
+| P1-7 sync engine | ✅ | 100 % line coverage |
+| P1-8 Rust ports, P1-9 mock provider, P1-10 local provider | ❌ | The provider is a TypeScript background adapter; E2E uses a mocked Spotify API |
+| P1-11 Criterion benchmarks | ❌ | |
+| P2-1 `lyrust-protocol` | 🔁 | Replaced by a versioned TypeScript protocol (`src/lib/protocol.ts`), since WASM does not cross the message boundary (ADR-0004 update) |
+| P2-2 WASM harness | ✅ | 26 kB gzip |
+| P2-3 `test-wasm` | 🟡 | WASM is exercised in Chromium E2E; no `wasm-bindgen-test` suite |
+| P2-4 TypeScript decision | ✅ | 6.0.3 (svelte-check supports TypeScript ≤ 6) |
+| P2-5 tokens/UI | 🟡 | Tokens in `app.css`; not yet extracted to `packages/` |
+| P2-6 playground | ❌ | |
+| P2-7 frontend CI | ✅ | `extension` job in `ci.yml` |
+| P3-1 WXT, three browsers | ✅ | |
+| P3-2 lifecycle | 🟡 | Synchronous listeners, lazy WASM, ports reconnect; recovery after worker termination is not yet tested |
+| P3-3 messaging validation | ✅ | Unit and E2E tested |
+| P3-4 in-page overlay | ⏸ | v0.1.0 uses an extension window plus Picture-in-Picture; no content scripts |
+| P3-5 settings persistence | 🟡 | Versioned, field-level repair, delete-all; no migration chain yet (v1 only) |
+| P3-6 manifest hardening | ✅ | Two host permissions, strict CSP, gecko ID, data consent |
+| P3-7 browser tests | 🟡 | 9 Playwright Chromium tests; Firefox only linted |
+| P3-8 SBOM | ❌ | |
+| P4-1 OAuth PKCE | ✅ | State check, single-flight refresh, refresh-token rotation |
+| P4-2 metadata adapter | ✅ | 429/`Retry-After`, jittered backoff, adaptive cadence |
+
+New items from v0.1.0:
+
+| ID | Item | Acceptance criteria |
+| --- | --- | --- |
+| P4-0 | **File Spotify's written authorization** (release blocker) | Reference, scope, quota mode and client ID recorded in `docs/compliance/spotify.md` §0; ADR-0009 status reviewed |
+| P4-5 | Privacy policy and end-user terms (Spotify Developer Terms §V) | Published URLs added to store listings and the options page |
+| P4-6 | Review Spotify design and attribution guidelines | Logo and attribution checked against the current guidelines |
+| P3-9 | Firefox runtime E2E | Automated Firefox run (web-ext or Selenium) covering the same 9 scenarios |
+| P3-10 | Worker-termination recovery test | Kill the service worker during playback; the window recovers |
+| P3-11 | Stable Chrome development ID | `key` in the dev manifest so the redirect URI does not change between machines |
+| P3-12 | In-page overlay with opacity | Shadow-DOM content script on opt-in hosts (ADR first: host permissions) |
 
 Each item lists acceptance criteria. Items are sized to fit one reviewable
 pull request.
