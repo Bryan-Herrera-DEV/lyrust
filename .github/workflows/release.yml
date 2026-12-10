@@ -82,6 +82,8 @@ jobs:
             apps/browser-extension/.output/lyrust-sbom.cdx.json
             apps/browser-extension/.output/SHA256SUMS.txt
           if-no-files-found: error
+          # The build output lives in `.output/`, which upload-artifact skips by default.
+          include-hidden-files: true
           retention-days: 7
 
   publish:

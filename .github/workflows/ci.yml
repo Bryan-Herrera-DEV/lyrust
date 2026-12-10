@@ -108,6 +108,8 @@ jobs:
           name: lyrust-extension-${{ github.sha }}
           path: apps/browser-extension/.output/*.zip
           if-no-files-found: error
+          # The build output lives in `.output/`, which upload-artifact skips by default.
+          include-hidden-files: true
           retention-days: 14
 
   # Single required status check for branch protection.

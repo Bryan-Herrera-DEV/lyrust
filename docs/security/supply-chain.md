@@ -60,7 +60,20 @@ The general lesson: tags are mutable, and only commit SHAs are references.
 | CodeQL limited to `actions` | Only workflows exist; Rust and TypeScript are added when evaluated | Enable `rust` now |
 | CodeQL on private repositories | Requires GitHub Advanced Security | Disable `codeql.yml` until the repository is public |
 
-## 5. Planned (later phases)
+## 5. Exceptions and overrides log
+
+Each exception records what, why, and when to remove it.
+
+| Date | Item | Exception | Reason | Remove when |
+| --- | --- | --- | --- | --- |
+| 2026-12-10 | `serde_json` 1.0.157, `serde`/`serde_core`/`serde_derive` 1.0.230 | Adopted before the 7-day cooldown (published 2026-12-07/08) | RUSTSEC-2026-0649, -0650 and -0659 affect `serde_json` ≤ 1.0.156, and `serde` 1.0.229 was yanked. Only `xtask` (tooling) uses them; the security fix outweighs the cooldown | Automatically: these versions pass the cooldown on 2026-12-15 |
+| 2026-12-10 | npm `cross-spawn` → 7.1.2 (pnpm `overrides`) | Forced above the range requested by `eslint` | GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f. Build-time only (`wxt`, `addons-linter`), not shipped | `eslint` requires `cross-spawn` ≥ 7.1.1 |
+| 2026-12-10 | npm `css-what` → 8.1.0 (pnpm `overrides`) | Major jump for `css-select` 5 via `cheerio` | GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff. Build-time only (`web-ext` linter, `linkedom`). `web-ext lint`, builds and E2E verified with the override | `cheerio` and `linkedom` depend on `css-what` ≥ 8.1.0 |
+
+Trivy skips development dependencies by default, so GitHub's Dependabot
+alerts are what caught the npm advisories. Keep Dependabot alerts enabled.
+
+## 6. Planned (later phases)
 
 - SBOM (CycloneDX) for every distributable: `cargo-cyclonedx` for Rust plus
   the pnpm dependency graph (Phase 3).
