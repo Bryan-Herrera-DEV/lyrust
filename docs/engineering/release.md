@@ -88,20 +88,28 @@ A client ID can also be baked into a build with `WXT_SPOTIFY_CLIENT_ID` in
 - Chrome/Edge: **Float on top** moves the lyrics into an always-on-top
   Document Picture-in-Picture window. Firefox does not support this API.
 
-## 5. Release process (not automated yet)
+## 5. Release process
 
-1. All CI jobs are green on `main`, including the `extension` job, which
-   produces the zips as artifacts.
-2. Bump `version` in `apps/browser-extension/package.json` (SemVer), update the
-   changelog, and tag `extension-vX.Y.Z`.
-3. Submit `lyrust-X.Y.Z-chrome.zip` (Chrome Web Store), `-edge.zip` (Edge
-   Add-ons) and `-firefox.zip` with `-sources.zip` (AMO, with this document as
-   the build instructions).
-4. Store listings must include the privacy policy and end-user terms required
-   by Spotify's Developer Terms (backlog P4-5) **before** public distribution.
+GitHub Releases are automated. Store submission is not.
 
-Publishing is manual and needs explicit authorization. No workflow publishes
-to a store (ADR-0012).
+1. All CI jobs are green on `main`.
+2. Bump `version` in `apps/browser-extension/package.json` (SemVer) and add
+   release notes in `docs/releases/vX.Y.Z.md`.
+3. Push the tag `vX.Y.Z`. The `Release` workflow (`.github/workflows/release.yml`):
+   - checks that the tag matches the extension version;
+   - runs `just check-ext`, `just zip-ext` and the AMO linter;
+   - generates a CycloneDX SBOM and `SHA256SUMS.txt`;
+   - attests build provenance (OIDC) for every zip and the SBOM;
+   - publishes a GitHub Release with all assets. `v0.x` tags become
+     pre-releases.
+4. **Stores (manual):** submit `lyrust-X.Y.Z-chrome.zip` (Chrome Web Store),
+   `-edge.zip` (Edge Add-ons) and `-firefox.zip` with `-sources.zip` (AMO,
+   with this document as the build instructions). Store listings must include
+   the privacy policy and end-user terms required by Spotify's Developer Terms
+   (backlog P4-5) **before** public distribution.
+
+No workflow publishes to a store (ADR-0012). Verify a downloaded asset with
+`gh attestation verify <file> --repo Bryan-Herrera-DEV/lyrust`.
 
 ## 6. v0.1.0 build verification (2026-12-03, Windows 11)
 
