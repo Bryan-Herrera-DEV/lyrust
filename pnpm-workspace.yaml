@@ -17,3 +17,12 @@ strictDepBuilds: true
 engineStrict: true
 # Record exact versions; ranges are resolved by Renovate, not by installs.
 savePrefix: ""
+
+# --- Security overrides (transitive, build-time only) ---
+# Not shipped in the extension; forced to patched releases after Dependabot
+# alerts. Remove an entry once every dependent requires a fixed version.
+overrides:
+  # via eslint (wxt, addons-linter): GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f
+  "cross-spawn@<7.1.1": 7.1.2
+  # via cheerio (web-ext) and linkedom (wxt): GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff
+  "css-what@<8.1.0": 8.1.0
